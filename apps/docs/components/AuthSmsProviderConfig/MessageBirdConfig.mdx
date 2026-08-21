@@ -1,52 +1,97 @@
 import { Admonition } from 'ui-patterns/Admonition'
 
-<Admonition type="warning">
-
-The MessageBird provider only works with the APIs before the [transition to Bird](https://bird.com/blog/messagebird-is-now-bird). If you are using a new Bird account, this provider will not work properly since it relies on using the old set of [MessageBird APIs](https://developers.messagebird.com/api/sms-messaging/).
-
-</Admonition>
-
 ## Prerequisites
 
 You'll need:
 
-- A MessageBird account (sign up [here](https://dashboard.messagebird.com/en/sign-up))
-- A Supabase project (create one [here](https://supabase.com/dashboard))
-- A mobile phone capable of receiving SMS
+- A [Bird](https://bird.com) account. MessageBird is now Bird.
+- A [Supabase project](/dashboard)
+- A mobile phone that can receive SMS
 
-## Set up MessageBird as your SMS provider
+You can send phone OTPs with Bird Verify or with the MessageBird SMS provider. [Bird Verify](https://bird.com/en-us/docs/get-started/verify-your-first-customer) is a specialized OTP service and is recommended for most developers. The MessageBird provider sends an OTP that Supabase Auth generates.
 
-Start by logging into your MessageBird account and verify the mobile number you'll be using to test with [here](https://dashboard.messagebird.com/en/getting-started/sms). This is the number that will be receiving the SMS OTPs.
+## Bird Verify
 
-![Verify your own phone number](/docs/img/guides/auth-messagebird/1.png)
+Bird Verify generates the passcode, delivers it, and checks it. Auth does not store the code. Sends use Bird's managed sender pool, so a new workspace can send without provisioning a number.
 
-![Get your API Keys](/docs/img/guides/auth-messagebird/2.png)
+Bird Verify supports the `sms` and `whatsapp` channels. Auth passes the channel from each request through to Bird.
 
-Navigate to the [dashboard settings](https://dashboard.messagebird.com/en/settings/sms) to set the default originator. The messagebird originator is the name or number from which the message is sent. For more information, you can refer to the messagebird article on choosing an originator [here](https://support.messagebird.com/hc/en-us/articles/115002628665-Choosing-an-originator)
+To set up Bird Verify:
 
-![Set the default originator](/docs/img/guides/auth-messagebird/3.png)
+1. In the [Bird dashboard](https://bird.com/dashboard), go to **Developers** > **API keys** and create a key with the `verify:write` scope. Keys look like `bk_us1_...` or `bk_eu1_...`. The region in the prefix selects the API host; you don't need a separate region setting.
+2. Enable your destination countries and add credit to the workspace wallet. Bird rejects sends until both are done.
+3. Open [Auth > Providers](/dashboard/project/_/auth/providers) in the Supabase dashboard, enable **Phone**, and set **SMS provider** to **Bird Verify**.
+4. Paste the API key into the Bird Verify API key field and save.
 
-You will need the following values to get started:
+For local development or self-hosting, set the provider to `bird_verify` and supply the same API key:
 
-- Live API Key / Test API Key
-- MessageBird originator
+```toml name=supabase/config.toml
+[auth.sms.bird_verify]
+enabled = true
+api_key = "env(SUPABASE_AUTH_SMS_BIRD_VERIFY_API_KEY)"
+```
 
-Now go to the [Auth > Providers](https://supabase.com/dashboard/project/_/auth/providers) page in the Supabase dashboard and select "Phone" from the Auth Providers list.
+```sh name=.env
+SMS_PROVIDER=bird_verify
+SMS_BIRD_VERIFY_API_KEY=bk_us1_your-api-key
+```
 
-You should see an option to enable the Phone provider.
+When using Bird Verify, Bird generates the OTP. That means:
 
-Toggle it on, and copy the 2 values over from the Messagebird dashboard. Click save.
+- OTP expiry, code length, and message content are not configurable in the Supabase dashboard. Configure them in Bird's verification settings.
+- Bird Verify has its own rate limits and attempt caps. See [Bird's verification docs](https://bird.com/en-us/docs/guides/verify/sending-verifications) for details.
 
-<Admonition>
+<Admonition type="caution">
 
-If you use the Test API Key, the OTP will not be delivered to the mobile number specified but messagebird will log the response in the dashboard. If the Live API Key is used instead, the OTP will be delivered and there will be a deduction in your free credits.
+Bird Verify is supported on the `sms` and `whatsapp` channels.
 
 </Admonition>
 
-#### SMS custom template
+## Bird SMS (MessageBird provider)
 
-The SMS message sent to a phone containing an OTP code can be customized. This is useful if you need to mention a brand name or display a website address.
+Use the MessageBird provider when you want Auth to generate and verify the OTP, and Bird only to deliver the SMS. This path does not support WhatsApp.
 
-Go to [Auth > Templates](https://supabase.com/dashboard/project/_/auth/templates) page in the Supabase dashboard.
+Auth chooses the API from the access key:
 
-Use the variable `.Code` in the template to display the code.
+- A **Bird** key (`bk_{region}_...`) calls Bird's platform SMS API. Create this key with the `sms` scope.
+- A **legacy MessageBird** access key calls the [legacy MessageBird SMS API](https://developers.messagebird.com/api/sms-messaging/).
+
+To set up Bird SMS:
+
+1. In the [Bird dashboard](https://bird.com/dashboard), go to **Developers** > **API keys** and create a key with the `sms` scope.
+2. Enable your destination countries and add credit to the workspace wallet.
+3. Open [Auth > Providers](/dashboard/project/_/auth/providers), enable **Phone**, and set **SMS provider** to **Messagebird**.
+4. Paste the API key into **Messagebird Access Key**.
+5. Leave **Messagebird Originator** empty to send Bird's OTP template. Bird picks a sender for the destination, so you can send without owning a number. Auth still generates and verifies the code.
+6. To send Auth's **SMS Message** template instead, set originator to a sender name or number the workspace owns.
+
+For local development or self-hosting:
+
+```toml name=supabase/config.toml
+[auth.sms.messagebird]
+enabled = true
+access_key = "env(SUPABASE_AUTH_SMS_MESSAGEBIRD_ACCESS_KEY)"
+# originator = "+15551234567"  # optional for Bird keys
+```
+
+```sh name=.env
+SMS_PROVIDER=messagebird
+SMS_MESSAGEBIRD_ACCESS_KEY=bk_us1_your-api-key
+# SMS_MESSAGEBIRD_ORIGINATOR=+15551234567
+```
+
+### SMS custom template
+
+You can customize the SMS body when originator is set. This is useful if you need to mention a brand name or display a website address.
+
+Open [Auth > Providers](/dashboard/project/_/auth/providers), select **Phone**, and edit **SMS Message**. Use `{{ .Code }}` in the template to display the OTP.
+
+If originator is empty, Bird sends its own OTP template and this field is not used.
+
+## Legacy MessageBird accounts
+
+Legacy MessageBird access keys (keys that do not start with `bk_`) still use the [legacy MessageBird SMS API](https://developers.messagebird.com/api/sms-messaging/). Originator is required.
+
+If you still have a legacy test key, the OTP is not delivered; MessageBird logs the request in the dashboard. A live key delivers the OTP and deducts credits.
+
+New Bird workspaces issue `bk_{region}_...` keys. Use those with Bird Verify or Bird SMS instead of creating a legacy MessageBird account.

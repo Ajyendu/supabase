@@ -549,12 +549,15 @@ The fields below are repeated for each provider. Substitute `<PROVIDER>` with on
 |---|---|---|---|---|
 | `GOTRUE_EXTERNAL_PHONE_ENABLED` | boolean | Both | Enable phone-based authentication. | Default: `false` |
 | `GOTRUE_SMS_AUTOCONFIRM` | boolean | Both | Skip phone verification flow. |  |
+| `GOTRUE_SMS_BIRD_VERIFY_API_KEY` | string |  | Bird Verify API key (`bk_{region}_...`) with the `verify:write` scope. |  |
+| `GOTRUE_SMS_BIRD_VERIFY_API_URL` | string |  | Optional Bird Verify API base URL override. |  |
+| `GOTRUE_SMS_BIRD_VERIFY_REGION` | string |  | Optional Bird Verify region override. Auth reads the region from the API key when unset. |  |
 | `GOTRUE_SMS_MAX_FREQUENCY` | string (duration) | Both | Minimum interval between SMS messages per phone. | Default: `1m`, commented out in compose |
-| `GOTRUE_SMS_MESSAGEBIRD_ACCESS_KEY` | string |  | Messagebird API access key. |  |
-| `GOTRUE_SMS_MESSAGEBIRD_ORIGINATOR` | string |  | Messagebird originator (sender ID). |  |
+| `GOTRUE_SMS_MESSAGEBIRD_ACCESS_KEY` | string |  | Bird or Messagebird API access key. A `bk_{region}_...` key calls Bird's SMS API; any other key calls the legacy MessageBird API. |  |
+| `GOTRUE_SMS_MESSAGEBIRD_ORIGINATOR` | string |  | SMS sender name or number. Required for legacy MessageBird keys; optional for Bird keys. |  |
 | `GOTRUE_SMS_OTP_EXP` | integer (seconds) | Both | SMS OTP expiry in seconds. | Default: `60`, commented out in compose |
 | `GOTRUE_SMS_OTP_LENGTH` | integer (count) | Both | SMS OTP code length (6-10). | Default: `6`, commented out in compose |
-| `GOTRUE_SMS_PROVIDER` | string | Self-hosted | SMS provider name (`twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`). | Commented out in compose |
+| `GOTRUE_SMS_PROVIDER` | string | Self-hosted | SMS provider name (`twilio`, `twilio_verify`, `bird_verify`, `messagebird`, `textlocal`, `vonage`). | Commented out in compose |
 | `GOTRUE_SMS_TEMPLATE` | string | Both | Message template for SMS OTP. | Commented out in compose |
 | `GOTRUE_SMS_TEST_OTP` | JSON | Both | JSON map of phone-to-OTP overrides for testing. | Commented out in compose |
 | `GOTRUE_SMS_TEST_OTP_VALID_UNTIL` | string |  | Cutoff time after which test OTPs stop being accepted. |  |

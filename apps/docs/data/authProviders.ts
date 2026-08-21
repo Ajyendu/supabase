@@ -125,7 +125,7 @@ const authProviders = [
     logo: '/docs/img/icons/messagebird-icon',
     href: '/guides/auth/phone-login?showSmsProvider=MessageBird',
     official: false,
-    supporter: 'MessageBird',
+    supporter: 'Bird',
     platform: true,
     selfHosted: true,
     authType: 'phone',

@@ -216,9 +216,7 @@ const getMessagebirdPhoneProviderSchema = (optional = false) =>
     SMS_MESSAGEBIRD_ACCESS_KEY: optional
       ? z.string()
       : z.string().min(1, 'Messagebird Access Key is required'),
-    SMS_MESSAGEBIRD_ORIGINATOR: optional
-      ? z.string()
-      : z.string().min(1, 'Messagebird Originator is required'),
+    SMS_MESSAGEBIRD_ORIGINATOR: z.string().optional(),
   })
 
 const getTextlocalPhoneProviderSchema = (optional = false) =>
@@ -356,6 +354,20 @@ export const getPhoneProviderValidationSchema = (config: ProjectAuthConfigData) 
           path: ['SMS_TEST_OTP_VALID_UNTIL'],
         })
       }
+
+      const isBirdKey = /^bk_[a-z]{2}[0-9]+_/.test(values.SMS_MESSAGEBIRD_ACCESS_KEY ?? '')
+      if (
+        values.SMS_PROVIDER === 'messagebird' &&
+        !isBirdKey &&
+        !(values.SMS_MESSAGEBIRD_ORIGINATOR ?? '').trim()
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          message:
+            'Originator is required for legacy MessageBird keys. Enter a sender name or number.',
+          path: ['SMS_MESSAGEBIRD_ORIGINATOR'],
+        })
+      }
     })
 
   return (
@@ -482,6 +494,8 @@ export const PROVIDER_PHONE = {
     SMS_MESSAGEBIRD_ORIGINATOR: {
       type: 'string',
       title: 'Messagebird Originator',
+      description:
+        'Sender name or number. Optional for Bird API keys (`bk_...`). Required for legacy MessageBird keys.',
       show: {
         key: 'SMS_PROVIDER',
         matches: ['messagebird'],

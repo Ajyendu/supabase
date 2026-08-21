@@ -659,7 +659,7 @@ export const PhoneLoginsItems = [
   {
     name: 'MessageBird',
     icon: '/docs/img/icons/messagebird-icon',
-    linkDescription: 'Communication between businesses and their customers — across any channel.',
+    linkDescription: 'Bird (formerly MessageBird) phone OTP with Bird Verify or SMS.',
     url: '/guides/auth/phone-login/messagebird',
   },
   {

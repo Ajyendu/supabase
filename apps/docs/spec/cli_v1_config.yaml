@@ -1089,6 +1089,7 @@ parameters:
 
       - `twilio`
       - `twilio_verify`
+      - `bird_verify`
       - `messagebird`
       - `textlocal`
       - `vonage`
@@ -1129,12 +1130,45 @@ parameters:
       - name: 'Auth Server configuration'
         link: 'https://supabase.com/docs/reference/auth'
 
+  - id: 'auth.sms.bird_verify.api_key'
+    title: 'auth.sms.bird_verify.api_key'
+    tags: ['auth']
+    required: true
+    default: 'env(SUPABASE_AUTH_SMS_BIRD_VERIFY_API_KEY)'
+    description: |
+      Bird Verify API key (`bk_{region}_...`). Create a key with the `verify:write` scope in the Bird dashboard.
+
+      DO NOT commit your Bird API key to git. Use environment variable substitution instead.
+    links:
+      - name: 'Auth Server configuration'
+        link: 'https://supabase.com/docs/reference/auth'
+
+  - id: 'auth.sms.bird_verify.region'
+    title: 'auth.sms.bird_verify.region'
+    tags: ['auth']
+    required: false
+    description: |
+      Optional Bird API region override. Auth reads the region from the API key prefix when this is unset.
+    links:
+      - name: 'Auth Server configuration'
+        link: 'https://supabase.com/docs/reference/auth'
+
+  - id: 'auth.sms.bird_verify.api_url'
+    title: 'auth.sms.bird_verify.api_url'
+    tags: ['auth']
+    required: false
+    description: |
+      Optional full Bird API base URL override. Defaults to `https://{region}.platform.bird.com`.
+    links:
+      - name: 'Auth Server configuration'
+        link: 'https://supabase.com/docs/reference/auth'
+
   - id: 'auth.sms.messagebird.originator'
     title: 'auth.sms.messagebird.originator'
     tags: ['auth']
-    required: true
+    required: false
     description: |
-      MessageBird Originator
+      SMS sender name or number. Required for legacy MessageBird access keys. Optional for Bird API keys (`bk_{region}_...`): leave unset to send Bird's OTP template.
     links:
       - name: 'Auth Server configuration'
         link: 'https://supabase.com/docs/reference/auth'
@@ -1145,9 +1179,9 @@ parameters:
     required: true
     default: 'env(SUPABASE_AUTH_SMS_MESSAGEBIRD_ACCESS_KEY)'
     description: |
-      MessageBird Access Key
+      Bird or MessageBird access key. A `bk_{region}_...` key calls Bird's SMS API. Any other key calls the legacy MessageBird API.
 
-      DO NOT commit your MessageBird access key to git. Use environment variable substitution instead.
+      DO NOT commit your access key to git. Use environment variable substitution instead.
     links:
       - name: 'Auth Server configuration'
         link: 'https://supabase.com/docs/reference/auth'

@@ -13,13 +13,13 @@ For client-side implementation, see [Phone Login](/docs/guides/auth/phone-login)
 You need:
 
 - A working self-hosted Supabase installation. See [Self-Hosting with Docker](/docs/guides/self-hosting/docker).
-- An account with an SMS provider (e.g., Twilio)
+- An account with an SMS provider (for example, Twilio or Bird)
 
 Phone auth is **enabled by default** in the Docker setup (`ENABLE_PHONE_SIGNUP=true` in `.env`). However, without an SMS provider configured, the Auth service has no way to deliver OTP codes.
 
 ## SMS provider configuration
 
-The default `.env.example` and `docker-compose.yml` include commented-out SMS provider placeholders. The example below uses Twilio - you'll need a Twilio account with an account SID, auth token, and message service SID. See [Twilio's documentation](https://www.twilio.com/docs/messaging) for how to obtain these credentials.
+The default `.env.example` and `docker-compose.yml` include commented-out SMS provider placeholders. The Twilio example below needs an account SID, auth token, and message service SID. See [Twilio's documentation](https://www.twilio.com/docs/messaging) for how to obtain these credentials. For Bird Verify, see [Phone Login](/docs/guides/auth/phone-login?showSmsProvider=MessageBird).
 
 To enable SMS delivery:
 
@@ -60,6 +60,20 @@ auth:
     GOTRUE_SMS_TWILIO_MESSAGE_SERVICE_SID: ${SMS_TWILIO_MESSAGE_SERVICE_SID}
 ```
 
+To use Bird Verify instead, set the provider to `bird_verify` and pass the API key. OTP expiry and message templates are configured in the Bird dashboard, not through `SMS_OTP_EXP` or `SMS_TEMPLATE`.
+
+```sh name=.env
+SMS_PROVIDER=bird_verify
+SMS_BIRD_VERIFY_API_KEY=bk_us1_your-api-key
+```
+
+```yaml name=docker-compose.yml
+auth:
+  environment:
+    GOTRUE_SMS_PROVIDER: ${SMS_PROVIDER}
+    GOTRUE_SMS_BIRD_VERIFY_API_KEY: ${SMS_BIRD_VERIFY_API_KEY}
+```
+
 ### Step 3: Restart the auth service
 
 ```sh
@@ -76,7 +90,7 @@ Confirm your provider and credentials appear in the output.
 
 <Admonition type="note">
 
-For providers other than Twilio, add the provider-specific `GOTRUE_SMS_*` lines manually to `docker-compose.yml`.
+For providers other than Twilio or Bird Verify, add the provider-specific `GOTRUE_SMS_*` lines manually to `docker-compose.yml`. See [Phone Login](/docs/guides/auth/phone-login) for each provider's credentials.
 
 </Admonition>
 

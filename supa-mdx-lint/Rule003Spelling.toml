@@ -312,6 +312,8 @@ allow_list = [
     "Mansueli",
     "Markprompt",
     "Metabase",
+    "MessageBird",
+    "Messagebird",
     "[Mm]in[Ii][Oo]",
     "[Mm]itigations",
     "Mixpeek",

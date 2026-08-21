@@ -7,7 +7,7 @@ Phone Login is a method of authentication that allows users to log in to a websi
 
 <Admonition type="note">
 
-At this time, `WhatsApp` is only supported as a channel for the Twilio and Twilio Verify Providers.
+WhatsApp is only supported as a channel for Twilio, Twilio Verify, and Bird Verify.
 
 </Admonition>
 
@@ -27,7 +27,7 @@ Enable phone authentication on the [Auth Providers page](/dashboard/project/_/au
 
 For self-hosted projects or local development, use the [configuration file](/docs/guides/local-development/cli/config#auth.sms.enable_signup). See the configuration variables namespaced under `auth.sms`.
 
-You also need to set up an SMS provider. Each provider has its own configuration. Supported providers include MessageBird, Twilio, Vonage, and TextLocal (community-supported).
+You also need to set up an SMS provider. Each provider has its own configuration. Supported providers include Twilio, Bird, Vonage, and TextLocal (community-supported).
 
 <AuthSmsProviderConfig />
 
@@ -78,7 +78,7 @@ supabase.auth.signInWith(OTP) {
 }
 ```
 
-To send the OTP via WhatsApp instead of SMS (requires Twilio or Twilio Verify provider):
+To send the OTP through WhatsApp instead of SMS (requires Twilio, Twilio Verify, or Bird Verify):
 
 ```kotlin
 supabase.auth.signInWith(OTP) {
